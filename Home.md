@@ -2,31 +2,28 @@
 
 The purpose of this document is first to provoke discussion and eventual rough consensus around the meaning of terms used to describe VSC and its technologies.
 
-Many of these are general Computer Science terms that have been defined in different ways in different places. Therefore, these definitions will surely not match every system (or personal opinion) out there.
+Many of these are general Computer Science terms that have been defined in different ways in different places. Therefore, these definitions will surely not match every system (or personal opinion) out there, but it is important to find as much consensus as possible, to align with other similar systems, and in the end to clearly define what things mean in VSC terms.
 
 We can still discuss in order to align these terms as far as is possible with the common-understanding. When arguing for a different meaning, please provide references to the documented meaning in other related systems. That should be the basis for alignment.
 
-The document also states a number of quite specific definitions/opinions that go a little bit beyond pure definition of terms. The purpose is to eventually achieve a strict and common understanding of the behavior/semantics of the VSC language and system so that it can be specified clearly. An example of such a statement would be "There can be only one service per file". Once again, the purpose is to provoke discussion, for a while, until final decisions are taken.
-Interface Description
+The document also states a number of quite specific behaviors that go a little bit beyond pure definition of terms. The purpose is to eventually achieve a strict and common understanding of the behavior/semantics of the VSC language and system so that it can be specified clearly. An example of such a statement would be "There can be only one service per file". Once again, the purpose is first to provoke discussion, for a while, until final decisions are taken.
 
-This means all content that is described using only the Interface Description Language, not supplementary files.
-A VSC Interface Description is designed to be as independent of the target technology as possible, and as reusable as posible.
-The design principles therefore state that the Interface Description excludes information that is target-dependent or unique for a particular environment.
+## Interface Description
+
+This means all content that is described using only the Interface Description Language, not supplementary files or layers.  A VSC Interface Description is designed to be as independent of the target technology as possible, and as reusable as posible.  The design principles therefore state that the Interface Description shall exclude information that is target-dependent or unique for a particular environment.
 
 ## Target Environment
 
 For each type of output result from a generator or conversion tool, there will be environment-specific details to consider, and in this proposed terminology we refer to all of those as simply the "Target Environment".
 Target Environment is a catch-all term to indicate the context and environment of artifacts that are generated from IDL + supplementary information.
-The term means any and all things that are unique about that environment, or looking at it another way - any and all details that cannot universally be determined by reading only the Interface Description only would be part of the Target Environment. The target environment details are involved in a particular interpretation of the Interface Description.
+The term means any and all things that are unique about that environment, or looking at it another way - any and all details that cannot universally be determined by reading only the Interface Description. The target environment details are involved in a particular interpretation of the Interface Description.
 
-Example:
+Examples:
 
 The chosen programming language in the case of code-generation tools is part of target environment.
 Also any details relating to specific software technologies that are being targeted. For example if HTTP is an applicable protocol to use, then the choice of this protocol is part of target environment. Furthermore, details of transport layer security (TLS) would apply if HTTP is used, whereas for other protocols it might not. Anything related to TLS is thus part of the HTTP focused target environment - it is not part of the Interface Description.
 
 N.B. In some texts, "target-environment dependent", may sometimes be shortened to simply target-dependent or similar.
-
-DISCUSSION: In the embedded world, "target" often is understood as the embedded hardware. Is there another better term we can use for Target Environment?
 
 ## Namespace
 
@@ -35,42 +32,41 @@ Namespaces are used to ensure that local names will not clash with identically n
 Namespaces usually also separate what objects can be seen or reached from within a part of a program. In particular in VSC, it shall serve that purpose.
 Namespaces can contain other Namespaces, creating a hierarchy.
 How visibility/reachability is handled might be specific to the target language or environment, but VSC expects the following behavior to be the normal one unless there are very good reasons for exceptions:
-    Items within different (non-parent) namespaces are logically isolated from each other unless otherwise specified, and these frequently used hierarchy rules apply: Everything within a child namespace can see and reach items in any of its parent namespaces. For non-parent relationship, it is required to either specify an item using a fully-qualified "path" through the namespace hierarchy, or to make a statement of reference or inclusion of another namespaces into the current namespace.
+    Items within different (non-parent) namespaces are logically isolated from each other unless otherwise specified, and these common hierarchy rules apply: Everything within a child namespace can see and reach items in any of its parent namespaces. For non-parent relationship, it is required to either specify an item using a fully-qualified "path" through the namespace hierarchy, or to make a statement of reference or inclusion of another namespace into the current namespace.
 
 ## Interface
 
 Generally, Interface is a broad term. We are here concerned with functional software interfaces.
 
-The VSC interface definition language strives to usable in all areas of a computing system. The VSC Interface definition does not define details around communication hardware, implementation language, data-communication protocols, bit-encoding and in-memory layouts etc. Such information is however added through supplementary information in the mappings and tools that consume the interface description. In this environment the content of an Interface are things like
+The VSC interface definition language strives to usable in all areas of a computing system. The VSC Interface definition does not define details around communication hardware, implementation language, data-communication protocols, bit-encoding and in-memory layouts etc. Such information is however added through supplementary information in the mappings and tools that consume the interface description. In this environment the content of an Interface are things like methods, data item definitions (Properties), Events, and supplementary definitions needed to make use of them, such as type definitions, constants, etc.
 
 A VSC Interface is primarily defined by a collection of Methods, but may also expose functionality through events and data properties/attributes. The namespace may also include variables, constants, method-arguments, types, observable data-items and events.
 
-An Interface name is not itself a Namespace but its contents must be defined within a Namespace.
+The VSC definition of an Interface name does not itself introduce a Namespace level, but the Interface content will always be defined within some Namespace.  (*N.B. In certain target environments however, the translation of Interface into its target representation (e.g. abstract Class) might still function as a namespace in that programming environment.  The translation will take care of what is required to make the translation accurate).
 
 All Methods defined or referred to by an Interface are required to be within the same Namespace, i.e. it is not possible to build an Interface by referring to Methods that have been defined in different Namespaces.
 
 ## Service
 
-(General) A service is a software functionality or set of functionalities that can be activated by a client. A key characteristic of a service in support of SOA is that it fulfils a fairly specific and limited purpose, as long as it also has low coupling to other services and strives to provide a useful function also if used independently from other services.
+(General) A service is a software functionality or set of functionalities that can be activated by another user, system or system component (generally referred to as a client).  An important characteristic of a service in support of SOA is that it fulfills a fairly specific and limited purpose, as long as it also has low coupling to other services and strives to provide a useful function also if used independently from other services.
 
-(VSC) A VSC Service contains one or several Interfaces, which are defined or referenced within the service definition. The service definition may within its namespace also define Types, constants and other definitions required to make use of the service.
+A VSC Service contains one or several Interfaces, which are defined or referenced within the service definition. The service definition may within its namespace also define Types, constants and other definitions required to make use of the service.
 
-A Service name is not in itself a Namespace, but its contents must be defined within at least one Namespace. The used Namespace is referenced or defined from within the Service definition.
+Defining a Service does not itself introduce a Namespace level, but the its content will always be defined within some Namespace.  The used Namespace is referenced or defined from within the Service definition.
 
-(VSC) A Service must have its fundamental definition in one single .yaml formatted file, although this file might use references to other parts. In other words, all Interfaces that make up a service must be defined, or "included" from within this file.
+A Service must have its fundamental definition in one single .yaml formatted file, although this file might use references to other parts. In other words, all Interfaces that make up a service must be defined, or "included" from within this file.
 
-(VSC) A single file contains a maximum of one Service. NOTE: In certain tool environments, it is of course possible to combine several files into one file before processing the input but that would be a tool-specific handling.
+In the standard VSC tooling, a single file contains a maximum of one Service, so the file can be used as a method of differentiating services.  NOTE: In certain tool environments, it is of course possible to combine several files into one file before processing the input, but that would be a tool-specific handling.
 
-TODO: (To be further determined - how complete is the Include/Reference concept now?)_
-Method
+## Method
 
 A method is a single software operation (a.k.a. function) with a (mandatory) name, plus a set of (optional) input parameters, output parameters, and error conditions.
 
-Like most other objects, a Method is always defined in the context of a Namespace, but this is often implicitly determined because the Method is defined within the context of an Interface/Service
+Like most other objects, a Method is always defined in the context of a Namespace, but this is often implicitly determined when the Method is defined within the context of an Interface/Service.
 
 ## Errors
 
-A VSC Error definition is an error condition that can appear while (attempting to) execute a given Method.
+A VSC Error definition is an error condition that can appear while attempting to execute a given Method.
 An error is defined by referencing one or more Types that define the data that shall be communicated when an error occurs. Enumeration types are common, but it could be any defined type.
 There can be more than one error type defined for a method.
 
