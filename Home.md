@@ -2,45 +2,44 @@
 
 The purpose of this document is first to provoke discussion and eventual rough consensus around the meaning of terms used to describe VSC and its technologies.
 
-Many of these are general Computer Science terms that have been defined in different ways in different places. Therefore, these definitions will surely not match every system (or personal opinion) out there, but it is important to find as much consensus as possible, to align with other similar systems, and in the end to clearly define what things mean in VSC terms.
+Many of these are general Computer Science terms that have been defined in different ways in different places. Therefore, these definitions will not match every system or personal opinion out there, but it is important to find as much consensus as possible, to align with other similar systems, and in the end to clearly define what things mean in VSC terms.
 
-We can still discuss in order to align these terms as far as is possible with the common-understanding. When arguing for a different meaning, please provide references to the documented meaning in other related systems. That should be the basis for alignment.
+Please provide feedback, in order to align these terms as closely as possible to common understanding. When arguing for a different meaning, try to provide references to the documented meaning in other related systems.
 
-The document also states a number of quite specific behaviors that go a little bit beyond pure definition of terms. The purpose is to eventually achieve a strict and common understanding of the behavior/semantics of the VSC language and system so that it can be specified clearly. An example of such a statement would be "There can be only one service per file". Once again, the purpose is first to provoke discussion, for a while, until final decisions are taken.
+The document also states a few of quite specific behaviors that go a little bit beyond pure definition of terms.  The purpose is strive towards a strict and clear understanding of the behavior/semantics of the VSC language and associated tools.  An example of such a statement would be "There can be only one service per file".  Once again, the purpose is first to provoke discussion, and get feedback on the consequences.
 
 ## Interface Description
 
-This means all content that is described using only the Interface Description Language, not supplementary files or layers.  A VSC Interface Description is designed to be as independent of the target technology as possible, and as reusable as posible.  The design principles therefore state that the Interface Description shall exclude information that is target-dependent or unique for a particular environment.
+This means all content that is described using only the Interface Description Language, not supplementary files or layers.  A VSC Interface Description is designed to be as independent of the target technology as possible, and as reusable as posible.  VSC as a project, technology, and concept encompasses a whole lot more, but the VSC-IDL (the Interface Description) shall not include any information that is target-dependent or unique for a particular environment.
 
 ## Target Environment
 
 For each type of output result from a generator or conversion tool, there will be environment-specific details to consider, and in this proposed terminology we refer to all of those as simply the "Target Environment".
-Target Environment is a catch-all term to indicate the context and environment of artifacts that are generated from IDL + supplementary information.
-The term means any and all things that are unique about that environment, or looking at it another way - any and all details that cannot universally be determined by reading only the Interface Description. The target environment details are involved in a particular interpretation of the Interface Description.
+Target Environment is a catch-all term to indicate the context and environment of artifacts that are generated from IDL, plus additional supplementary information.
+The term means any and all things that are unique about that environment, or looking at it another way - any and all details that cannot universally be determined by reading only the Interface Description. The target environment details will be involved in a particular interpretation of the generic Interface Description.
 
 Examples:
 
 The chosen programming language in the case of code-generation tools is part of target environment.
 Also any details relating to specific software technologies that are being targeted. For example if HTTP is an applicable protocol to use, then the choice of this protocol is part of target environment. Furthermore, details of transport layer security (TLS) would apply if HTTP is used, whereas for other protocols it might not. Anything related to TLS is thus part of the HTTP focused target environment - it is not part of the Interface Description.
 
-N.B. In some texts, "target-environment dependent", may sometimes be shortened to simply target-dependent or similar.
+N.B. In some of these texts, "target-environment dependent", may sometimes be shortened to simply target-dependent or something similar.
 
 ## Namespace
 
 A Namespace is a way to collect entities into named groups.
 Namespaces are used to ensure that local names will not clash with identically named items in other namespace.
-Namespaces usually also separate what objects can be seen or reached from within a part of a program. In particular in VSC, it shall serve that purpose.
-Namespaces can contain other Namespaces, creating a hierarchy.
+To achieve this, Namespaces also separate what objects can be seen or reached from within a part of a program.  Namespaces can contain other Namespaces, creating a hierarchy.
 How visibility/reachability is handled might be specific to the target language or environment, but VSC expects the following behavior to be the normal one unless there are very good reasons for exceptions:
-    Items within different (non-parent) namespaces are logically isolated from each other unless otherwise specified, and these common hierarchy rules apply: Everything within a child namespace can see and reach items in any of its parent namespaces. For non-parent relationship, it is required to either specify an item using a fully-qualified "path" through the namespace hierarchy, or to make a statement of reference or inclusion of another namespace into the current namespace.
+    Items within different (non-parent) namespaces are logically isolated from each other unless otherwise specified, and these common hierarchy rules apply: Everything within a child namespace can see and reach items in any of its parent namespaces. For a non-parent relationship, it is required to either specify an item using a fully-qualified "path" through the namespace hierarchy, or to make a statement of reference or inclusion of another namespace into the current namespace.
 
 ## Interface
 
-Generally, Interface is a broad term. We are here concerned with functional software interfaces.
+Generally, Interface is a broad term. VSC is concerned with functional software interfaces.
 
-The VSC interface definition language strives to usable in all areas of a computing system. The VSC Interface definition does not define details around communication hardware, implementation language, data-communication protocols, bit-encoding and in-memory layouts etc. Such information is however added through supplementary information in the mappings and tools that consume the interface description. In this environment the content of an Interface are things like methods, data item definitions (Properties), Events, and supplementary definitions needed to make use of them, such as type definitions, constants, etc.
+The VSC interface definition language strives to usable in all areas of a computing system. The VSC Interface definition does not define details around communication hardware, implementation language, data-communication protocols, bit-encoding and in-memory layouts etc. Such information is however added through supplementary information in the mappings and tools that consume the interface description.  In this environment the content of an Interface are things like methods, data item definitions (Properties), Events, and supplementary definitions needed to make use of them, such as type definitions, constants, etc.
 
-A VSC Interface is primarily defined by a collection of Methods, but may also expose functionality through events and data properties/attributes. The namespace may also include variables, constants, method-arguments, types, observable data-items and events.
+A VSC Interface is primarily defined by a collection of Methods, but may also expose functionality through events and data properties/attributes. The interface may also include variables, constants, data types, observable data-items and events, but some of them may also be defined within the same namespace the interface belongs to, (or elsewhere if referenced correctly).  As long as they are visible from the interface, they can be referenced in the interface. 
 
 The VSC definition of an Interface name does not itself introduce a Namespace level, but the Interface content will always be defined within some Namespace.  (*N.B. In certain target environments however, the translation of Interface into its target representation (e.g. abstract Class) might still function as a namespace in that programming environment.  The translation will take care of what is required to make the translation accurate).
 
@@ -149,5 +148,6 @@ A VSC Event is also not a persistent data item, and thus has no concept of activ
 An Event can be sent from client to server or from server to client(*). (*) TODO: Shall the direction of an event be defined somehow?
 
 ** If an event is to be transferred as a "broadcast" in a particular environment whereas other Events would be addressed uniquely to a particular client, then define this difference as extra information in a deployment model / target mapping. It is not specified in the interface description.
+
 
 
